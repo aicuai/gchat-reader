@@ -1,0 +1,14 @@
+{
+  "selfNames": ["Your Name", "Your Name (Display Name)"],
+  "botPrefix": "[bot]",
+  "browser": "edge",
+  "profileDir": "",
+  "dataDir": "data",
+  "blindHours": 24,
+  "spaces": [
+    { "name": "my-commands", "space": "space/XXXXXXXXXXX", "topics": 30, "role": "command" },
+    { "name": "team-a", "space": "space/YYYYYYYYYYY", "topics": 30, "role": "watch" },
+    { "name": "customer-b", "space": "space/ZZZZZZZZZZZ", "topics": 30, "role": "watch" }
+  ]
+}
+

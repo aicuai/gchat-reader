@@ -1,0 +1,24 @@
+{
+  "name": "gchat-reader",
+  "version": "1.0.0",
+  "description": "Read-only Google Chat reader for Claude Code (MCP server + event-driven watcher). Never posts.",
+  "license": "MIT",
+  "author": "Akihiko SHIRAI (AICU Inc.)",
+  "repository": "github:aicuai/gchat-reader",
+  "type": "commonjs",
+  "main": "mcp-server.js",
+  "bin": { "gchat-reader-mcp": "mcp-server.js" },
+  "scripts": {
+    "login": "node login.js",
+    "watch": "node watch.js",
+    "patrol": "node patrol.js",
+    "monitor": "node monitor-events.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "puppeteer-core": "^25.16.0",
+    "zod": "^4.6.7"
+  }
+}
+
