@@ -126,6 +126,12 @@ Environment variables: `GCHAT_CONFIG` (config file), `GCHAT_HOME` (dataDir), `GC
 - Mainly used on Windows. Default browser paths for macOS and Linux are included but not well tested. Killing leftover browsers during recovery is Windows only.
 - The watcher stores what your account can read in local files. Keeping your organization's and partners' rules (for example, not taking data outside) is the user's responsibility. Do not commit `data/` (already in `.gitignore`).
 
+## About
+
+gchat-reader is a general-purpose tool that AICU wrote for its own Google Workspace operations (for example, keeping up with the Chat spaces around its shared inbox). It contains no organization-specific settings, names or data: `config.example.json` uses placeholders, and everything it reads stays in your local `data/` folder.
+
+Related public work by the same author on Google Workspace automation: https://github.com/kaitas
+
 ## License
 
 MIT License. Copyright (c) 2026 Akihiko SHIRAI (AICU Inc.)

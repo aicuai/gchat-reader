@@ -50,6 +50,12 @@ Claude Code のセッションでは「`node monitor-events.js` を Monitor で�
 
 設定の項目・MCP のツール・注意と限りは、[README.md](README.md) を見てください。
 
+## このリポジトリについて
+
+gchat-reader は、AICU が自社の Google Workspace の運用（共有の受付箱まわりの Chat スペースを追いかける用途など）のために書いた汎用の道具です。特定の組織の設定・名前・データは含みません。`config.example.json` は仮の値で、読んだ内容は手元の `data/` にだけ残ります。
+
+同じ作者の Google Workspace 自動化の公開リポジトリ: https://github.com/kaitas
+
 ## ライセンス
 
 MIT License. Copyright (c) 2026 Akihiko SHIRAI (AICU Inc.)
