@@ -48,7 +48,10 @@ Summary format:
 ## When reading fails
 
 - "Login expired" -> ask the user to run `node login.js` in the gchat-reader folder (a browser opens; sign in there).
-- Reads look wrong or hang -> stop the daemon (`node daemon.js --stop`) and try again; it restarts on the next request. Log: `%LOCALAPPDATA%/gchat-reader/daemon.log`.
-- "The browser is already running for ..." -> a browser started earlier by this tool is still running. Close the process whose command line contains the profile folder name (default `gchat-reader-edge`) and has no `--type=`, then try again.
-- Zero messages or empty senders -> Google probably changed the UI. Re-check the selectors in `lib/chat.js` (`div[jsname=Ne3sFf][data-id]`, `[jsname=bgckF]`, `[data-absolute-timestamp]`, `[data-topic-id]`).
+- Reads look wrong or hang -> stop the daemon (`node cli.js stop`) and try again; it restarts on the next request. Log: `daemon.log` in the `gchat-reader` state folder (`%LOCALAPPDATA%\gchat-reader` on Windows, `~/Library/Application Support/gchat-reader` on macOS, `~/.local/share/gchat-reader` on Linux).
+- "refused our key" or "is not the gchat-reader daemon" -> another program (or an old daemon) holds the port. Ask the user to run `node cli.js stop`, or to set `GCHAT_PORT` to a free port.
+- "The browser is already running for ..." -> a browser started earlier by this tool is still running. Run `node cli.js stop`; if that does not help, close the process whose command line contains the profile folder name (`gchat-reader-edge` or `gchat-reader-chrome`) and has no `--type=`, then try again.
+- "Neither Edge nor Chrome was found" -> ask the user to install one, or to set `GCHAT_BROWSER_PATH`.
+- Zero messages or empty senders -> Google probably changed the UI. Re-check the selectors in `lib/scrape.js` (`div[jsname=Ne3sFf][data-id]`, `[jsname=bgckF]`, `[data-absolute-timestamp]`, `[data-topic-id]`).
 
+Note: the description above keeps three Japanese trigger phrases on purpose, so that requests written in Japanese also load this skill.

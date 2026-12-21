@@ -12,7 +12,7 @@ const fmt = require('./lib/format');
 const drafts = require('./lib/drafts');
 const { mask } = require('./lib/mask');
 
-const server = new McpServer({ name: 'gchat', version: '1.0.0' });
+const server = new McpServer({ name: 'gchat', version: require('./package.json').version });
 
 const text = s => ({ content: [{ type: 'text', text: mask(s) }] }); // mask secrets in tool output
 const wrap = fn => async args => {
