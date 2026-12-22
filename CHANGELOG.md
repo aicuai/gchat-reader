@@ -4,15 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Fixed
-- Long runs: the daemon's single Chat tab is replaced when its JavaScript heap reaches `GCHAT_RECYCLE_HEAP_MB` (default 400), with read-count and age backstops (`GCHAT_RECYCLE_READS` 300, `GCHAT_RECYCLE_MIN` 360) or config `recycle`. The login is kept (it lives in the profile). `node cli.js status` shows the tab's heap, reads, age and replacements (`lib/recycle.js`, `lib/tab.js`).
-- A closed or crashed tab is reopened on the existing browser connection, and a lost connection is disconnected before reconnecting, so stale connections do not pile up.
-- `seen.json` reply counts are capped per space (topics visible now are kept first) instead of growing forever (`lib/seen.js`).
-- `monitor-events.js` drops an unfinished tail without a `### ` heading after 20 s, so its buffer cannot grow without bound.
+## [1.1.0] - 2026-12-22
 
-## [1.1.0] - not yet tagged
-
-Audit against DS-930 (see `docs/DS-930-review.md`), macOS support, tests and open-source housekeeping.
+Audit against DS-930 (see `docs/DS-930-review.md`), macOS support, tests, memory bounds for long runs and open-source housekeeping.
 
 ### Security
 - The daemon key is no longer sent over the socket. Requests are signed with HMAC-SHA256 (nonce, timestamp, body hash), compared in constant time, and replays are refused. Replies are signed too, so clients refuse a program that is not our daemon.
@@ -21,7 +15,7 @@ Audit against DS-930 (see `docs/DS-930-review.md`), macOS support, tests and ope
 - `daemon.json` is created readable only by you (`0600`), in a `0700` folder.
 - Thread topic IDs are validated before they go into a URL or CSS selector.
 - `gchat_copy_draft` opens only `chat.google.com` space and thread URLs.
-- Drafts are read only from the drafts folder, and the topic is validated (9b1dfa5). More masking patterns (9b1dfa5).
+- Drafts are read only from the drafts folder, and the topic is validated (fa95b7c). More masking patterns (fa95b7c).
 
 ### Added
 - macOS support: if the chosen browser is missing, the other one is used, with a note. Per-user installs (`%LOCALAPPDATA%` on Windows, `~/Applications` on macOS) are found.
@@ -34,6 +28,10 @@ Audit against DS-930 (see `docs/DS-930-review.md`), macOS support, tests and ope
 - `package-lock.json` is committed.
 
 ### Fixed
+- Long runs: the daemon's single Chat tab is replaced when its JavaScript heap reaches `GCHAT_RECYCLE_HEAP_MB` (default 400), with read-count and age backstops (`GCHAT_RECYCLE_READS` 300, `GCHAT_RECYCLE_MIN` 360) or config `recycle`. The login is kept (it lives in the profile). `node cli.js status` shows the tab's heap, reads, age and replacements (`lib/recycle.js`, `lib/tab.js`).
+- A closed or crashed tab is reopened on the existing browser connection, and a lost connection is disconnected before reconnecting, so stale connections do not pile up.
+- `seen.json` reply counts are capped per space (topics visible now are kept first) instead of growing forever (`lib/seen.js`).
+- `monitor-events.js` drops an unfinished tail without a `### ` heading after 20 s, so its buffer cannot grow without bound.
 - Gmail-embedded Chat URLs (`mail.google.com/chat/u/0/#chat/space/<ID>`) were parsed as space `u`.
 
 ### Changed
@@ -43,3 +41,6 @@ Audit against DS-930 (see `docs/DS-930-review.md`), macOS support, tests and ope
 ## [1.0.0] - 2026-12
 
 - First public version: MCP server, reader daemon, CLI, watcher, patrol and event monitor.
+
+[Unreleased]: https://github.com/aicuai/gchat-reader/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/aicuai/gchat-reader/compare/fa95b7c...v1.1.0
