@@ -1,6 +1,6 @@
 # DS-930 review of gchat-reader
 
-Review of gchat-reader 1.0.0 (commit 9b1dfa5) using three prompts from the Japanese Digital Agency's *AI-Driven Development Practical Guidebook* (DS-930, section 2.2), as collected in https://github.com/aicuai/GenAI-Steam/tree/main/ds930-prompts:
+Review of gchat-reader 1.0.0 (commit fa95b7c) using three prompts from the Japanese Digital Agency's *AI-Driven Development Practical Guidebook* (DS-930, section 2.2), as collected in https://github.com/aicuai/GenAI-Steam/tree/main/ds930-prompts:
 
 1. Existing-code survey (2.2.5 ①): files and roles, impact of a change, what tests can and cannot confirm; what was checked in the code is kept apart from what is inferred.
 2. Code review (2.2.6 ②): security (OWASP Top 10, input validation, authentication, secrets, cryptography), correctness, missing tests, performance, usability, licensing. Findings are graded **critical** (must be fixed before release), **should fix** and **minor**.
