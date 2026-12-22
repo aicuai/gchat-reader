@@ -1,24 +1,55 @@
 {
   "name": "gchat-reader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Read-only Google Chat reader for Claude Code (MCP server + event-driven watcher). Never posts.",
+  "keywords": [
+    "google-chat",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "read-only",
+    "puppeteer",
+    "watcher"
+  ],
+  "homepage": "https://github.com/aicuai/gchat-reader#readme",
+  "bugs": {
+    "url": "https://github.com/aicuai/gchat-reader/issues"
+  },
   "license": "MIT",
   "author": "Akihiko SHIRAI (AICU Inc.)",
   "repository": "github:aicuai/gchat-reader",
   "type": "commonjs",
   "main": "mcp-server.js",
-  "bin": { "gchat-reader-mcp": "mcp-server.js" },
+  "bin": {
+    "gchat-reader-mcp": "mcp-server.js"
+  },
+  "files": [
+    "*.js",
+    "lib/",
+    "claude/",
+    "config.example.json",
+    "README.md",
+    "README.ja.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "test:e2e": "node -e \"process.env.GCHAT_E2E='1';require('child_process').execFileSync(process.execPath,['--test','test/e2e.test.js'],{stdio:'inherit'})\"",
+    "check": "node scripts/check-syntax.js",
     "login": "node login.js",
     "watch": "node watch.js",
     "patrol": "node patrol.js",
     "monitor": "node monitor-events.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "puppeteer-core": "^25.16.0",
     "zod": "^4.6.7"
   }
 }
-

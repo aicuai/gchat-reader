@@ -1,4 +1,17 @@
 node_modules/
 config.json
+# Local data written by the watcher and drafts (real chat content: never commit)
 data/
-
+# Daemon key file and browser profiles, in case GCHAT_PROFILE or the state folder points inside the repo
+daemon.json
+daemon.log
+gchat-reader-edge/
+gchat-reader-chrome/
+# Test coverage and editor / OS leftovers
+coverage/
+*.bak
+*.tmp
+*.orig
+*~
+.DS_Store
+Thumbs.db

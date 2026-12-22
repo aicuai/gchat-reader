@@ -14,6 +14,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { load } = require('./lib/config');
 const { mask } = require('./lib/mask');
+const { classify, flaggedItems, headlessPidsFromPs } = require('./lib/patrol-lib');
 
 const ROOT = __dirname;
 const CONFIG = load();
@@ -38,29 +39,34 @@ function runWatch() {
   return { ok: r.status === 0 && !r.error, out: r.error ? `${out}\n${r.error.message}` : out };
 }
 
-function classify(out) {
-  if (/Login expired/.test(out)) return 'login';
-  if (/seen\.json is corrupted/.test(out)) return 'seen';
-  if (/daemon|could not connect|ECONN|timed out|ETIMEDOUT|Target closed|Session closed|Protocol error/i.test(out)) return 'daemon';
-  return 'unknown';
-}
-
 const pidAlive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
-// PIDs of the main process (no --type=) of headless browsers using this tool's profile (Windows only).
+// PIDs of the main process (no --type=) of headless browsers using this tool's profile.
 // Headed browsers (e.g. during login.js) and other profiles (your normal browser) are never touched.
 function headlessPids() {
-  if (process.platform !== 'win32') return [];
+  if (process.platform !== 'win32') {
+    const r = spawnSync('ps', ['-axww', '-o', 'pid=,args='], { encoding: 'utf8' });
+    return headlessPidsFromPs(r.stdout, PROFILE);
+  }
   const exe = CONFIG.browser === 'chrome' ? 'chrome.exe' : 'msedge.exe';
   const tag = path.basename(PROFILE).replace(/'/g, "''");
   const ps = `Get-CimInstance Win32_Process -Filter "Name='${exe}'" | Where-Object { $_.CommandLine -like '*${tag}*' -and $_.CommandLine -like '*--headless*' -and $_.CommandLine -notlike '*--type=*' } | ForEach-Object { $_.ProcessId }`;
   const r = spawnSync('powershell', ['-NoProfile', '-Command', ps], { encoding: 'utf8' });
   return (r.stdout || '').split(/\s+/).filter(Boolean).map(Number);
 }
+// Stop one browser with its child processes. Windows: taskkill /F /T. macOS / Linux: SIGTERM, then SIGKILL on the
+// second round (the child processes exit when the main process does).
+function killTree(pid, round) {
+  if (process.platform === 'win32') {
+    const r = spawnSync('taskkill', ['/F', '/T', '/PID', String(pid)], { encoding: 'utf8' });
+    return r.status === 0 ? 'OK' : `exit ${r.status}`;
+  }
+  try { process.kill(pid, round > 1 ? 'SIGKILL' : 'SIGTERM'); return 'OK'; } catch (e) { return e.code || 'failed'; }
+}
 const sleepSync = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const daemonStatus = () => (spawnSync(process.execPath, [path.join(ROOT, 'daemon.js'), '--status'], { cwd: ROOT, encoding: 'utf8', timeout: 15000 }).stdout || '').trim();
 
-// Recovery: ask the daemon to stop -> taskkill /F /T the headless browser -> remove DevToolsActivePort and daemon.json ->
+// Recovery: ask the daemon to stop -> stop the headless browser (killTree) -> remove DevToolsActivePort and daemon.json ->
 // start the daemon again and wait up to 30 s for it to answer. Each step is one line in watch.log.
 function fixDaemon() {
   const steps = [];
@@ -69,11 +75,11 @@ function fixDaemon() {
   step('asked the daemon to stop');
   let pids = headlessPids();
   for (let round = 1; pids.length && round <= 2; round++) {
-    const said = pids.map(pid => { const r = spawnSync('taskkill', ['/F', '/T', '/PID', String(pid)], { encoding: 'utf8' }); return `${pid}:${r.status === 0 ? 'OK' : `exit ${r.status}`}`; });
+    const said = pids.map(pid => `${pid}:${killTree(pid, round)}`);
     // A browser takes a few seconds to exit and stays in the process list meanwhile. Wait up to 10 s.
     let left = pids;
     for (let w = 0; w < 10 && left.length; w++) { sleepSync(1000); left = headlessPids(); }
-    step(`taskkill /F /T headless browser (round ${round}: ${said.join(', ')}) -> left: ${left.length ? left.join(', ') : 'none'}`);
+    step(`stopped the headless browser (round ${round}: ${said.join(', ')}) -> left: ${left.length ? left.join(', ') : 'none'}`);
     pids = left;
   }
   // Leftovers can be zombies that no longer hold the profile. Clean up the marker files and restart anyway.
@@ -120,16 +126,6 @@ function notify(lines, what) {
   const body = lines.slice(1).map(l => '> ' + mask(l)).join('\n');
   fs.appendFileSync(path.join(INBOX, `${now().slice(0, 10)}.md`), `\n### ${now()} · patrol · ⚠ ${mask(lines[0])}\n${body}\n`, 'utf8');
   log(`alert (${what}) written to the inbox`);
-}
-
-// From watch.js output, pick new messages flagged with ⚠: heading, id, first line (already masked)
-function flaggedItems(out) {
-  return out.split(/\n(?=### )/).filter(b => /^### /.test(b) && /⚠ Looks like it contains a secret/.test(b)).map(b => {
-    const head = (b.match(/^### (.+)$/m) || [])[1] || '';
-    const id = (b.match(/^id=(\S+)/m) || [])[1] || '';
-    const first = ((b.match(/^> (.*\S.*)$/m) || [])[1] || '').slice(0, 80);
-    return { head, id, first };
-  }).filter(x => x.id);
 }
 
 // -- Blindness check: if the watcher has not seen a single post of mine in the last BLIND_HOURS hours, alert once,
