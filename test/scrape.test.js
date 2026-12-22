@@ -17,7 +17,10 @@ test.before(async () => {
   const puppeteer = require('puppeteer-core');
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gchat-fixture-'));
-  browser = await puppeteer.launch({ executablePath: exe, headless: true, userDataDir: dir, args: ['--no-first-run', '--no-default-browser-check', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])] });
+  // Linux CI runners: no user-namespace sandbox and a small /dev/shm can stall the first launch, and a cold start can
+  // take longer than puppeteer's 30 s default.
+  const linux = process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] : [];
+  browser = await puppeteer.launch({ executablePath: exe, headless: true, userDataDir: dir, timeout: 120000, args: ['--no-first-run', '--no-default-browser-check', ...linux] });
   page = await browser.newPage();
   // Offline: the fixtures are self-contained, and every network request is blocked.
   await page.setRequestInterception(true);
