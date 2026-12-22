@@ -35,7 +35,7 @@ const server = createDaemonServer({
     space: read(b => chat.readSpace(b.space, { topics: b.topics })),
     thread: read(b => chat.readThread(b.space, b.topic)),
   },
-  health: () => ({ pid: process.pid, idleLeftMs: IDLE_MS - (Date.now() - lastUsed), browser: browserUp }),
+  health: () => ({ pid: process.pid, idleLeftMs: IDLE_MS - (Date.now() - lastUsed), browser: browserUp, tab: chat.stats() }),
   onRequest: touch,
   onStop: () => shutdown('stop requested, exiting'),
   log: s => console.log(new Date().toISOString(), s),
