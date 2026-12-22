@@ -88,6 +88,8 @@ Fixed: fallback to the other browser with a note; `~/Library/Application Support
 
 No concerns for the intended use (one user, one tab, serial requests). The daemon serialises requests; a slow read delays the next one, which is intended (single tab).
 
+Follow-up (memory, after the audit): the single tab could stay open for days while the watcher keeps the daemon busy, and a long-lived Chat tab grows in the renderer process. The daemon now replaces the tab by its measured JS heap, with read-count and age backstops; a lost browser connection is disconnected before reconnecting; the watcher's reply counts and the event monitor's tail buffer are bounded. See the README section "Long runs and memory".
+
 ### Usability and accessibility
 
 CLI and MCP messages are plain English sentences that say what to do next (for example "Login expired. Run node login.js"). The new `AUTH`/`IMPOSTOR` errors say which port and how to resolve it.

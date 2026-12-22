@@ -130,10 +130,22 @@ Claude Code のセッションでは、たとえばこう頼みます。
 - `browser`：`edge`（既定）か `chrome`。入っていなければもう一方を使います。
 - `profileDir`：ブラウザのプロファイルの場所（空なら既定。上を参照）。
 - `dataDir`：inbox・状態・ログ・下書きの場所（既定は `data`）。
+- `recycle`：常駐プロセスが読み取り用のタブを開き直す条件。`{ "heapMb": 400, "reads": 300, "minutes": 360 }`（0 でその条件を使わない）。「長時間の運用とメモリ」を参照。
 - `blindHours`：自分の投稿がこの時間見えなければ「読めていない恐れ」と警告します（既定 24）。
 - `spaces[]`：見張るスペース。`name`（inbox に出る名前）、`space`（`space/...`、Chat の URL の `/chat/` の後ろ）、`topics`（読むトピック数）、`role`（`command` か `watch`）。
 
-環境変数：`GCHAT_CONFIG`（設定ファイル）、`GCHAT_HOME`（dataDir）、`GCHAT_PROFILE`、`GCHAT_BROWSER`、`GCHAT_BROWSER_PATH`、`GCHAT_PORT`（既定 47821）、`GCHAT_IDLE_MIN`（既定 120）。
+環境変数：`GCHAT_CONFIG`（設定ファイル）、`GCHAT_HOME`（dataDir）、`GCHAT_PROFILE`、`GCHAT_BROWSER`、`GCHAT_BROWSER_PATH`、`GCHAT_PORT`（既定 47821）、`GCHAT_IDLE_MIN`（既定 120）、`GCHAT_RECYCLE_HEAP_MB`（既定 400）、`GCHAT_RECYCLE_READS`（既定 300）、`GCHAT_RECYCLE_MIN`（既定 360）。
+
+## 長時間の運用とメモリ
+
+常駐プロセスは画面なしのブラウザで Chat のタブを 1 枚だけ開き、スペースの移動はそのタブの中で行います（再読み込みなら 10 秒かかるところが 1〜2 秒）。常駐プロセスが終わるのは `GCHAT_IDLE_MIN` のあいだ要求がなかったときだけなので、見張りを 10 分ごとに回していると、常駐プロセスもタブも何日も開いたままになります。Google Chat のような大きな Web アプリは長く開くほど、ブラウザの描画プロセス側（Node ではない）でメモリが増えていくため、常駐プロセスはときどきタブを開き直します。
+
+- 読み取りのたびに、その前にタブの JavaScript ヒープ（`page.metrics()`）を測ります。`GCHAT_RECYCLE_HEAP_MB`（既定 400 MB）に達したら新しいタブを開き、古いタブを閉じます。開いたばかりの Chat のタブは約 110〜130 MB でした。
+- JS ヒープに表れない増え方（DOM、画像、キャッシュ）への備えとして、`GCHAT_RECYCLE_READS` 回（既定 300）読んだとき、または `GCHAT_RECYCLE_MIN` 分（既定 360）経ったときにも開き直します。`0` にするとその条件は使いません。config.json の `recycle` でも同じ値を指定できます。
+- タブを開き直してもログアウトしません。ログインはブラウザのプロファイルにあり、新しいタブも同じものを使うからです。代わりに、次の読み取りが 1 回だけ全体の読み込み（約 10 秒）になります。
+- `node cli.js status` で、タブの直近の JS ヒープ・読み取り回数・開いてからの時間・開き直した回数が見られます。開き直すたびに、理由が `daemon.log` に残ります。
+
+見張りの状態も上限つきです。`seen.json` はメッセージ ID を直近 2000 件、返信数はスペースごとに `max(200, 5 × topics)` 件まで（直近の読み取りで見えたトピックを優先）しか持ちません。`monitor-events.js` は、`### ` の見出しのない書きかけの末尾を 20 秒で捨てます。
 
 ## 開発
 

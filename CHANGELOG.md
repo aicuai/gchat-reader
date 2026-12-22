@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- Long runs: the daemon's single Chat tab is replaced when its JavaScript heap reaches `GCHAT_RECYCLE_HEAP_MB` (default 400), with read-count and age backstops (`GCHAT_RECYCLE_READS` 300, `GCHAT_RECYCLE_MIN` 360) or config `recycle`. The login is kept (it lives in the profile). `node cli.js status` shows the tab's heap, reads, age and replacements (`lib/recycle.js`, `lib/tab.js`).
+- A closed or crashed tab is reopened on the existing browser connection, and a lost connection is disconnected before reconnecting, so stale connections do not pile up.
+- `seen.json` reply counts are capped per space (topics visible now are kept first) instead of growing forever (`lib/seen.js`).
+- `monitor-events.js` drops an unfinished tail without a `### ` heading after 20 s, so its buffer cannot grow without bound.
+
 ## [1.1.0] - not yet tagged
 
 Audit against DS-930 (see `docs/DS-930-review.md`), macOS support, tests and open-source housekeeping.

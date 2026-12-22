@@ -141,10 +141,22 @@ It prints three kinds of lines:
 - `browser`: `edge` (default) or `chrome`. If it is not installed, the other one is used.
 - `profileDir`: browser profile folder (empty = default, see above).
 - `dataDir`: folder for inbox, state, logs and drafts (default `data`).
+- `recycle`: when the daemon replaces its reading tab, `{ "heapMb": 400, "reads": 300, "minutes": 360 }` (0 turns one off). See [Long runs and memory](#long-runs-and-memory).
 - `blindHours`: alert "reading may be broken" when none of your posts has been seen for this many hours (default 24).
 - `spaces[]`: spaces to watch. `name` (shown in the inbox), `space` (`space/...`, the part after `/chat/` in the Chat URL), `topics` (how many topics to read), `role` (`command` or `watch`).
 
-Environment variables: `GCHAT_CONFIG` (config file), `GCHAT_HOME` (dataDir), `GCHAT_PROFILE`, `GCHAT_BROWSER`, `GCHAT_BROWSER_PATH`, `GCHAT_PORT` (default 47821), `GCHAT_IDLE_MIN` (default 120).
+Environment variables: `GCHAT_CONFIG` (config file), `GCHAT_HOME` (dataDir), `GCHAT_PROFILE`, `GCHAT_BROWSER`, `GCHAT_BROWSER_PATH`, `GCHAT_PORT` (default 47821), `GCHAT_IDLE_MIN` (default 120), `GCHAT_RECYCLE_HEAP_MB` (default 400), `GCHAT_RECYCLE_READS` (default 300), `GCHAT_RECYCLE_MIN` (default 360).
+
+## Long runs and memory
+
+The daemon keeps one headless browser with one Chat tab, and moves between spaces inside that tab (about 1-2 s instead of a 10 s reload). It exits only after `GCHAT_IDLE_MIN` without requests, so when the watcher runs every 10 minutes the daemon, and the tab, may stay up for days. A long-lived single-page app like Google Chat keeps growing in the browser's renderer process (not in Node), so the daemon replaces the tab from time to time:
+
+- Before each read it measures the tab's JavaScript heap (`page.metrics()`). At `GCHAT_RECYCLE_HEAP_MB` (default 400 MB) it opens a new tab and closes the old one. A freshly loaded Chat tab measured about 110-130 MB.
+- Backstops for growth the JS heap does not show (DOM, images, caches): after `GCHAT_RECYCLE_READS` reads (default 300) or `GCHAT_RECYCLE_MIN` minutes (default 360). `0` turns a trigger off. The same values can be set in config.json as `recycle`.
+- Replacing the tab does not log you out: the login lives in the browser profile, which the new tab shares. The only cost is one full page load (about 10 s) on the next read.
+- `node cli.js status` shows the tab's last measured heap, its reads and age, and how many times it was replaced. Each replacement is logged in `daemon.log` with its reason.
+
+The watcher state is bounded too: `seen.json` keeps the last 2000 message IDs and the reply counts of at most `max(200, 5 x topics)` topics per space (topics visible in the latest read are kept first), and `monitor-events.js` drops an unfinished tail that has no `### ` heading after 20 seconds.
 
 ## Development
 

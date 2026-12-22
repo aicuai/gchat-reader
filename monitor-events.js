@@ -57,7 +57,9 @@ let lastCarry = '', same = 0;
 if (require.main === module) setInterval(() => {
   try {
     tick();
-    if (carry && carry === lastCarry) { if (++same >= 4 && carry.startsWith('### ')) { const r = judge(carry); if (r) console.log(r); carry = ''; same = 0; } }
+    // Once the tail has not grown for 20 s, judge it if it is an entry and drop it either way. Dropping a tail that is
+    // not an entry (no "### " heading) keeps carry from growing without bound.
+    if (carry && carry === lastCarry) { if (++same >= 4) { if (carry.startsWith('### ')) { const r = judge(carry); if (r) console.log(r); } carry = ''; same = 0; } }
     else { lastCarry = carry; same = 0; }
   } catch (e) { console.log(`watcher read error | ${e.message.slice(0, 80)}`); }
 }, 5000);

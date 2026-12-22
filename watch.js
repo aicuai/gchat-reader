@@ -11,6 +11,7 @@ const path = require('path');
 const daemon = require('./lib/daemon-client');
 const { mask, looksSensitive } = require('./lib/mask');
 const { load, isSelfName } = require('./lib/config');
+const { capReplies } = require('./lib/seen');
 
 const CONFIG = load();
 const DATA = CONFIG.dataDir;
@@ -86,6 +87,9 @@ if (require.main !== module) return;
         st.replies[t.topic] = t.replies;
       }
     }
+    // Reply counts are kept per topic. Without a cap they grow forever (one entry per topic ever seen). Keep the
+    // topics visible now plus the most recently seen others; a dropped topic costs at most one extra thread read.
+    st.replies = capReplies(st.replies, r.topics.map(t => t.topic), Math.max(200, 5 * (sp.topics || 30)));
     st.ids = [...seen].slice(-2000);
     st.checkedAt = fmt();
   }
